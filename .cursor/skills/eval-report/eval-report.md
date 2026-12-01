@@ -60,3 +60,19 @@
 1. On the **next real generation or heal PR**, capture first-PR-green + conformance + AC-map in the PR body so the generation-gate and heal metrics leave the stale state.
 2. Keep watching **DS-4 TC-004/TC-017** and **DS-2 TC-002** on PR/push slices to confirm the flake regression is durable (2+ more windows at 0).
 3. When a heal is needed, use branch `heal/<spec-slug>` and prove green with **assertions unchanged** to keep heal success rate measurable under the orchestrator path.
+
+---
+
+## Backlog automation scan (dated note — metrics unchanged)
+
+**Run:** 2026-12-01 10:00 UTC — automation `1e8b0ec6-3214-47ed-ad52-fe5e53731673` ([agent run](https://cursor.com/agents/bc-8e97c7bf-4aa4-41d4-83e5-37d738618f54))
+
+| | |
+|---|---|
+| **Queue** | JQL: `project = DS AND status = "In Progress" AND (labels is EMPTY OR labels not in (tests-generated)) ORDER BY priority ASC, key ASC` — **not authoritative** (Atlassian MCP `needsAuth` / `mcp_auth_error`; no `ATLASSIAN_*` secrets on pod). |
+| **Processed** | **0 / 5** tickets |
+| **Blockers** | `cursor-cloud-get-events` → `mcp_auth_error` for Atlassian. `cursor-cloud-list-available-secrets` → no bound secrets. Unauthenticated Jira REST probe → HTTP **410**. `gh workflow run Test Generation` → **403** (integration lacks `workflow_dispatch`). `cursor-github` repo tools → **403** `scm_repo_not_accessible` (local `gh` still works). |
+| **Ask-vs-guess (this run)** | **0 invented** ticket keys, ACs, or credentials; exited before per-ticket routing per orchestrator backlog mode. Memory snapshot (2026-06-30) listed all In Progress DS tickets as already labeled `tests-generated` — still unverified without Jira auth. |
+| **CI window note** | Latest `e2e.yml` runs **46396474167** / **46396455942** (PR [#96](https://github.com/aprocopov-gif/legion-qa-ai-assisted-program-ann/pull/96)) — **failure** (`Playwright does not support chromium on ubuntu26.04-x64`); core metrics above **unchanged**. |
+
+**Next action (ops):** Reconnect **Atlassian** for automation `1e8b0ec6-3214-47ed-ad52-fe5e53731673` under Cursor → Integrations; bind `ATLASSIAN_EMAIL`, `ATLASSIAN_API_TOKEN`, `ATLASSIAN_BASE_URL`, `JIRA_PROJECT_KEY`, and `DIDAXIS_*` on Cloud Agent environment `3a226ccb-ba5a-11f1-977f-f6b8f2fcf9b2`. Grant `aprocopov-gif/legion-qa-ai-assisted-program-ann` to Cursor’s GitHub App if `cursor-github` MCP is required. Pin `e2e.yml` to a Playwright-supported runner image (or upgrade Playwright) so eval scan PRs can execute the suite again.
