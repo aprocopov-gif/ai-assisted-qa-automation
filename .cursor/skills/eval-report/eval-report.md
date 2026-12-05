@@ -60,3 +60,19 @@
 1. On the **next real generation or heal PR**, capture first-PR-green + conformance + AC-map in the PR body so the generation-gate and heal metrics leave the stale state.
 2. Keep watching **DS-4 TC-004/TC-017** and **DS-2 TC-002** on PR/push slices to confirm the flake regression is durable (2+ more windows at 0).
 3. When a heal is needed, use branch `heal/<spec-slug>` and prove green with **assertions unchanged** to keep heal success rate measurable under the orchestrator path.
+
+---
+
+## Backlog automation scan (dated note — metrics unchanged)
+
+**Run:** 2026-12-05 10:04 UTC — automation `1e8b0ec6-3214-47ed-ad52-fe5e53731673` ([agent run](https://cursor.com/agents/bc-b04d4abd-3fc3-482e-a17b-37b06925d7c1))
+
+| | |
+|---|---|
+| **Queue** | JQL: `project = DS AND status = "In Progress" AND (labels is EMPTY OR labels not in (tests-generated)) ORDER BY priority ASC, key ASC` — **not authoritative** (Atlassian MCP `needsAuth`; interactive `mcp_auth` unavailable in Cloud Agent). |
+| **Processed** | **0 / 5** tickets |
+| **Blockers** | `GetDynamicTools` → Atlassian `namespaceStatus: needsAuth`. `cursor-cloud-list-available-secrets` → no `ATLASSIAN_*` / `DIDAXIS_*` bound on environment `3a226ccb-ba5a-11f1-977f-f6b8f2fcf9b2`. Unauthenticated Jira REST probe → HTTP **200** with **empty** `issues` (untrusted). `gh workflow run Test Generation` → **403** (integration lacks `workflow_dispatch`). |
+| **Ask-vs-guess (this run)** | **0 invented** ticket keys, ACs, or credentials; exited before per-ticket routing per orchestrator backlog mode. Did not treat stale memory snapshot as authoritative queue state. |
+| **CI window note** | Latest `e2e.yml` runs **47312515369** / **47312497049** (prior scan PR) — **failure** (`Playwright does not support chromium on ubuntu26.04-x64`); core metrics above **unchanged**. |
+
+**Next action (ops):** Reconnect **Atlassian** for automation `1e8b0ec6-3214-47ed-ad52-fe5e53731673` under Cursor → Integrations; bind `ATLASSIAN_EMAIL`, `ATLASSIAN_API_TOKEN`, `ATLASSIAN_BASE_URL`, `JIRA_PROJECT_KEY`, and `DIDAXIS_*` on Cloud Agent environment `3a226ccb-ba5a-11f1-977f-f6b8f2fcf9b2`. Pin `e2e.yml` to a Playwright-supported runner image (e.g. `ubuntu-24.04`) or upgrade Playwright so eval scan PRs can execute the suite again.
