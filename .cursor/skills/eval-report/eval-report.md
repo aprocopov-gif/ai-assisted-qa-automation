@@ -3,11 +3,11 @@
 **Suite:** Legion QA Playwright (Didaxis Studio)  
 **Repo:** `ai-assisted-qa-automation`  
 **Window:** `e2e.yml` runs 2026-07-10 → 2026-07-22 (14 daily backlog-scan runs) + related PRs, plus local DS-4 re-verify  
-**Generated:** 2026-07-22  
+**Generated:** 2026-12-12  
 
 **Note:** Cursor has **no built-in telemetry** for these metrics. Every number below was measured from CI logs (`gh`), PR history, and session review. Refresh via the `eval-report` skill — do not invent numbers; use `insufficient data` when evidence is missing.
 
-**This refresh trigger:** single-ticket Done for **DS-4** (user-requested `run DS-4`). DS-4 already had a generated plan + spec (`tests-generated` label present); this session re-verified the existing spec rather than regenerating it.
+**This refresh trigger:** **Backlog mode** cron (automation `1e8b0ec6-3214-47ed-ad52-fe5e53731673`, 2026-12-12 10:01 UTC). **Processed 0 / 5 tickets** — Atlassian MCP signed out; JQL queue could not be fetched. Core quantitative metrics **unchanged** from 2026-07-22 window (no new generation/heal evidence).
 
 ---
 
@@ -45,18 +45,19 @@
 
 | | |
 |---|---|
-| **Number** | **This session (DS-4 run): 0 asks vs 0 invented product values.** |
-| **How measured** | Session review. Ticket read via Atlassian MCP (`getJiraIssue` DS-4); CI/PR evidence via `gh`; verification via local `npx playwright test`. No locators, credentials, or AC were invented. One judgment call recorded (not invented): proceeded despite the `tests-generated` label because the user explicitly asked to run DS-4 — flagged to the user rather than silently skipped. |
-| **What it tells us** | MCP + `gh` + local run evidence continues to beat silent defaults; the single ambiguity (already-generated ticket) was surfaced, not guessed. |
+| **Number** | **This session (2026-12-12 backlog): 0 asks vs 0 invented tickets/values.** Prior blocked crons: 2026-12-05 → 2026-12-11 (0/0 each). |
+| **How measured** | Session review. Atlassian MCP unavailable (`mcp_auth` requires Cursor desktop IDE; `cursor-cloud-get-events` → `mcp_auth_error`). Confirmed no `ATLASSIAN_*` / `DIDAXIS_*` in pod env; no `.env`. Did **not** infer queue from local `features/DS-*` or `tests/ds*.spec.ts` — JQL is the sole queue source per orchestrator. |
+| **What it tells us** | Sixth+ consecutive blocked cron window; hard stop on missing Jira auth remains correct — no silent guessing of In Progress tickets. |
 
 ---
 
 ## Top reliability risk
 
-**Stale heal / full-generation-gate instrumentation.** The prior top risk (retries masking DS-4/DS-2 flakes) did **not** recur in this window and is downgraded. The dominant gap now is that recent CI is entirely daily **empty-backlog doc scans** — no new heal or ticket-generation PRs — so heal success (1/2) and the full generation gate (green + conforming + maps-to-AC) are unrefreshed and cannot be scored on fresh evidence.
+**Jira auth blocks the entire backlog pipeline.** Atlassian MCP is not authenticated for automation `1e8b0ec6-3214-47ed-ad52-fe5e53731673` in Cloud Agents; the pod has no `ATLASSIAN_*` secrets. Recent `e2e.yml` runs on **ubuntu-latest** (currently **ubuntu26.04**) fail at Playwright install (`Playwright does not support chromium on ubuntu26.04-x64`), so doc-scan PRs cannot prove green in CI until the runner image is pinned (e.g. **ubuntu-24.04**) or Playwright is upgraded.
 
 ## Next action
 
-1. On the **next real generation or heal PR**, capture first-PR-green + conformance + AC-map in the PR body so the generation-gate and heal metrics leave the stale state.
-2. Keep watching **DS-4 TC-004/TC-017** and **DS-2 TC-002** on PR/push slices to confirm the flake regression is durable (2+ more windows at 0).
-3. When a heal is needed, use branch `heal/<spec-slug>` and prove green with **assertions unchanged** to keep heal success rate measurable under the orchestrator path.
+1. **Reconnect Atlassian MCP** for this automation under Cursor **Integrations**, and bind `ATLASSIAN_*` + `DIDAXIS_*` on Cloud Agent environment `3a226ccb-ba5a-11f1-977f-f6b8f2fcf9b2`.
+2. Confirm Jira REST `GET /rest/api/3/myself` → **200** before the next cron run.
+3. Pin `e2e.yml` / `test-generation.yml` to **ubuntu-24.04** (or upgrade Playwright) so PR checks can run after generation resumes.
+4. Queue work: move a **DS** ticket to **In Progress** without the `tests-generated` label.
