@@ -3,11 +3,11 @@
 **Suite:** Legion QA Playwright (Didaxis Studio)  
 **Repo:** `ai-assisted-qa-automation`  
 **Window:** `e2e.yml` runs 2026-07-10 → 2026-07-22 (14 daily backlog-scan runs) + related PRs, plus local DS-4 re-verify  
-**Generated:** 2026-12-14  
+**Generated:** 2026-12-15  
 
 **Note:** Cursor has **no built-in telemetry** for these metrics. Every number below was measured from CI logs (`gh`), PR history, and session review. Refresh via the `eval-report` skill — do not invent numbers; use `insufficient data` when evidence is missing.
 
-**This refresh trigger:** **Backlog mode** cron (automation `1e8b0ec6-3214-47ed-ad52-fe5e53731673`, 2026-12-14 10:02 UTC). **Processed 0 / 5 tickets** — Atlassian MCP signed out (`cursor-cloud-get-events` → `mcp_auth_error`; interactive `mcp_auth` unavailable in Cloud Agents). JQL queue could not be fetched. Core quantitative metrics **unchanged** from 2026-07-22 window (no new generation/heal evidence).
+**This refresh trigger:** **Backlog mode** cron (automation `1e8b0ec6-3214-47ed-ad52-fe5e53731673`, 2026-12-15 10:01 UTC). **Processed 0 / 5 tickets** — Atlassian MCP signed out (`namespaceStatus: needsAuth`; `cursor-cloud-get-events` → `mcp_auth_error`; interactive `mcp_auth` unavailable in Cloud Agents). JQL queue could not be fetched. Core quantitative metrics **unchanged** from 2026-07-22 window (no new generation/heal evidence). Run: https://cursor.com/agents/bc-17d0edf7-2819-47c4-bc70-7f8a67b0b6e7
 
 ---
 
@@ -45,9 +45,9 @@
 
 | | |
 |---|---|
-| **Number** | **This session (2026-12-14 backlog): 0 asks vs 0 invented tickets/values.** Prior blocked crons: 2026-12-08 → 2026-12-13 (0/0 each). |
+| **Number** | **This session (2026-12-15 backlog): 0 asks vs 0 invented tickets/values.** Prior blocked crons: 2026-12-08 → 2026-12-14 (0/0 each). |
 | **How measured** | Session review. Atlassian MCP unavailable (`namespaceStatus: needsAuth`; `cursor-cloud-get-events` → `mcp_auth_error`). Confirmed no `ATLASSIAN_*` / `DIDAXIS_*` in pod env; no `.env`. Did **not** infer queue from local `features/DS-*` or `tests/ds*.spec.ts` — JQL is the sole queue source per orchestrator. |
-| **What it tells us** | Eighth consecutive blocked cron window; hard stop on missing Jira auth remains correct — no silent guessing of In Progress tickets. |
+| **What it tells us** | Ninth consecutive blocked cron window; hard stop on missing Jira auth remains correct — no silent guessing of In Progress tickets. |
 
 ---
 
